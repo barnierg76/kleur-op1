@@ -1,0 +1,95 @@
+{
+  "about": "Kleur for the OP-1 Field: BARNIR's plug-in Kleur as one effect in the unit's own lists of effects (open-field, levels 7, 8 and 10). Four modules in a row, each on or off: colour, motion, space, wear, five types each. The four knobs are the modules' amounts; a knob's click switches its module, shift and a click picks its type, shift and a turn sets its tone. It changes no place of the firmware and needs the base. build.py builds it.",
+  "name": "kleur",
+  "version": 5,
+  "interface": 1,
+  "build": "barnir_kleur",
+  "sources": [
+    "barnir/kleur/kleur_chain.cpp",
+    "barnir/kleur/kleur_colour.cpp",
+    "barnir/kleur/kleur_motion.cpp",
+    "barnir/kleur/kleur_space.cpp",
+    "barnir/kleur/kleur_wear.cpp",
+    "barnir/kleur/kleur_page.cpp",
+    "barnir/kleur/kleur_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "kleur_frame",
+    "pick": null,
+    "pictures": false,
+    "input": "kleur_input",
+    "asks": [
+      {
+        "kind": "effect",
+        "name": "kleur",
+        "rides": "punch",
+        "mono": false,
+        "tails": false,
+        "cycles": 84000,
+        "state_bytes": 2321920,
+        "state_align": 32,
+        "process": "kleur_process",
+        "reset": null,
+        "shown": "kleur_shown",
+        "params": [
+          {
+            "name": "colour",
+            "low": 0,
+            "high": 100,
+            "start": 50
+          },
+          {
+            "name": "motion",
+            "low": 0,
+            "high": 100,
+            "start": 40
+          },
+          {
+            "name": "space",
+            "low": 0,
+            "high": 100,
+            "start": 45
+          },
+          {
+            "name": "wear",
+            "low": 0,
+            "high": 100,
+            "start": 50
+          }
+        ]
+      },
+      {
+        "kind": "keeps",
+        "name": "kleur",
+        "changed": "kleur_changed",
+        "keys": [
+          {
+            "name": "kleur_types",
+            "files": [
+              "synth",
+              "drum",
+              "master"
+            ]
+          },
+          {
+            "name": "kleur_tones",
+            "files": [
+              "synth",
+              "drum",
+              "master"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
