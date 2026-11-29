@@ -71,9 +71,9 @@ If the sound clicks or drops out, too much is on at once: switch a module off ([
 **Version 5.** What has and has not run on a unit:
 
 - Versions 2 and 3 ran on one unit, the author's: the page, its clicks and turns and the kept settings worked. Version 2 was too heavy with all four modules on; version 3 is lighter and switches softly, and came out louder than it went in.
-- Version 4 holds its level ([below](#never-louder-than-it-went-in)).
+- Version 4 holds its level ([below](#never-louder-than-it-went-in)). It ran on that unit too, for a quarter of an hour on a synth sound: it played, and the base did not switch it off. With several modules on it took more time than it declares ([Cost](#cost)).
 - Version 5 is version 4 with the names of the modules and effects as the plug-in shows them. The sound code is the same.
-- **Versions 4 and 5 build and pass their tests on a computer and have not run on a unit yet.**
+- **Version 5 builds and passes its tests on a computer and has not run on a unit yet.**
 
 ## How it differs from the plug-in
 
@@ -104,7 +104,7 @@ The base lets an effect declare at most 84,000 processor cycles a block of 64 fr
 
 Which effect each number belongs to was not logged, so the assignments are inferred.
 
-With version 2 on a unit, one or two modules took 50,000 to 96,000 cycles and all four 120,000 to 148,000 on average, with single blocks up to 179,000. That is over what the pack declares, the sound clicked, and once the base switched the effect off. Version 3 does less work: the reverb of `plate` runs at half the sample rate, a module at full mix skips its mix, and `double` and `warble` read their lines the plain way. On a unit version 3 took 72,000 cycles on average in one setting (inside what it declares) and 98,000 to 103,000 with one module more, with single blocks up to 117,000; it was not switched off. Which modules were on was not logged. Four heavy effects at once may still be too much; if it clicks, switch a module off. The line to look for in the unit's log is `effect: 'kleur' this period:`.
+With version 2 on a unit, one or two modules took 50,000 to 96,000 cycles and all four 120,000 to 148,000 on average, with single blocks up to 179,000. That is over what the pack declares, the sound clicked, and once the base switched the effect off. Version 3 does less work: the reverb of `plate` runs at half the sample rate, a module at full mix skips its mix, and `double` and `warble` read their lines the plain way. On a unit version 3 took 72,000 cycles on average in one setting (inside what it declares) and 98,000 to 103,000 with one module more, with single blocks up to 117,000; it was not switched off. Version 4 on a unit took 52,000 to 60,000 cycles on average in a light setting, 80,000 to 103,000 in a heavier one and 111,000 to 130,000 in the heaviest that was played, with single blocks up to 160,000; it was not switched off either. Which modules were on was not logged in any of these. So one or two modules stay inside what the pack declares, and three or four heavy effects at once go well over it: the sound may click or drop out, and the base may switch the effect off. If it does, switch a module off. The line to look for in the unit's log is `effect: 'kleur' this period:`.
 
 ## Never louder than it went in
 
