@@ -75,7 +75,7 @@ static void glow(Colour* s, int* left, int* right, u32 frames, s32 a, s32 b, s32
     // de omhullende aan het eind van het vorige blok bepaalt de versterking van dit blok: 0.45 + 0.55 x drempel / omhullende
     s32 env = vp_max(s->comp[0], s->comp[1]);
     s32 target = 32767;
-    if (env > thresh) target = 14746 + vp_mq15(18022, (s32)vp_udiv((u32)thresh << 4, (u32)env >> 11));
+    if (env > thresh) target = 14746 + vp_mq15(18022, vp_min((s32)vp_udiv((u32)thresh << 4, (u32)env >> 11), 32767));   // the rounding can pass 1 by a hair
     s32 gr = s->gr, gr_step = (target - gr) >> 6;
     s32 gain_to = 8192 + vp_mq15(7373, a);                              // 1 + 0.9 A, Q13
     if (s->lift <= 0) s->lift = gain_to;
@@ -187,7 +187,7 @@ extern "C" void kleur_colour_process(const Op1fEffectBlock* now) {
     Colour* s = (Colour*)now->state;
     if (vp_knobs(&s->k, now->values, now->fresh, TYPES)) begin(s);
     u32 frames = now->frames > (u32)VP_FRAMES ? (u32)VP_FRAMES : now->frames;
-    s32 a = vp_q15(s->k.a), b = vp_q15(s->k.b), mix = vp_q15(s->k.mix);
+    s32 a = vp_q15(s->k.a), b = vp_q15(s->k.b), mix = 32767;
     switch (s->k.type) {
         case DRIVE:
             drive(s, now->left, 0, frames, a, b, s->k.a, mix);

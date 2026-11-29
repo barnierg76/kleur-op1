@@ -25,11 +25,12 @@ static_assert(sizeof(Chain) <= KLEUR_CHAIN_HEAD, "the chain's own words");
 
 enum { QUIET = 26000 };                                   // a mean size of -50 dB: below it nothing is measured
 
-// The mean size of a block's frames, both sides, Q23.
+// The mean size of a block's frames, both sides, Q23. Every other frame is looked at: the level it feeds moves over
+// tenths of a second, and half the frames say the same for half the work.
 static s32 level_of(const int* left, const int* right, u32 frames) {
     u32 sum = 0;
-    for (u32 i = 0; i < frames; ++i) sum += (u32)(vp_abs(left[i] >> 8) + vp_abs(right[i] >> 8)) >> 1;
-    return (s32)(sum >> 6);
+    for (u32 i = 0; i < frames; i += 2) sum += (u32)(vp_abs(left[i] >> 8) + vp_abs(right[i] >> 8)) >> 1;
+    return (s32)(sum >> 5);
 }
 // A level that follows: up in 0.2 s, down over three seconds. Slow enough up that it is the sound's body that is
 // measured and not its loudest moment: a sound that was squashed flat has no such moments, and would be let through
@@ -151,11 +152,12 @@ extern "C" void kleur_process(const Op1fEffectBlock* now) {
         trim_to += (wanted - trim_to + (wanted > trim_to ? 63 : 0)) >> 6;        // a time constant of 64 blocks, 93 ms
     }
     if (chain->trim != FULL || trim_to != FULL) {
+        // both ends lie between an eighth and the whole, and 64 steps never pass the far end by more than 63: no clamp
         s32 step = (trim_to - chain->trim) >> 6;
         for (int c = 0; c < 2; ++c) {
             int* side = c ? now->right : now->left;
             s32 trim = chain->trim;
-            for (u32 i = 0; i < frames; ++i) { trim += step; side[i] = vp_mq15(side[i], vp_clamp(trim, 0, FULL)); }
+            for (u32 i = 0; i < frames; ++i) { trim += step; side[i] = vp_mq15(side[i], trim); }
         }
     }
     chain->trim = trim_to;

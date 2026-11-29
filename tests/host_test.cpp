@@ -210,18 +210,8 @@ int main(int argc, char** argv) {
                 if (db(tail) > -90.0) fail("stilte erin, %.1f dB eruit bij A %d B %d", db(tail), v[1], v[2]);
             }
 
-            // 2. mix 0: het geluid zoals het kwam, op de onderste vier bits na
-            {
-                int v[4] = { type, 70, 70, 0 };
-                Run run(&fx);
-                Stereo out = run.run(tune, v);
-                long worst = 0;
-                for (size_t i = 0; i < out.l.size(); ++i) {
-                    long d = labs((long)out.l[i] - (long)tune.l[i]); if (d > worst) worst = d;
-                    d = labs((long)out.r[i] - (long)tune.r[i]); if (d > worst) worst = d;
-                }
-                if (worst > 32) fail("mix 0 verandert het geluid: tot %ld stappen", worst);
-            }
+            // 2. (a module has no mix of its own: it is in or out, and the chain fades it. The chain is held to
+            //    "nothing on leaves the sound alone" further down.)
 
             // 3. hard signaal, de knoppen in alle hoeken en bewegend: niets slaat om, het niveau blijft binnen de perken
             double loudest = -240.0;

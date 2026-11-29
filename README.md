@@ -31,7 +31,7 @@ This pack is that chain written again for the OP-1 Field, with the unit's four k
 - **An OP-1 Field** (not the original OP-1) on **OS 1.7.3**.
 - **open-field on that unit**, base 49 or later: the start screen says `1.7.3 - open-field 0.31` or a higher number. open-field's [install page](https://lap0573.github.io/open-field/) puts it on, and its [guide](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) says what that asks of you and what can go wrong. Read it first: installing open-field is the risky part, and it is your decision.
 - **A computer and a USB cable**, to copy one file. Windows, a Mac or Linux.
-- **[`kleur.pack`](kleur.pack)** from this repository (press the download button on its page). It is 46 KB.
+- **[`kleur.pack`](kleur.pack)** from this repository (press the download button on its page). It is 51 KB.
 
 Nothing else. You do not have to build anything; the rest of this repository is the source the file was built from.
 
@@ -68,16 +68,17 @@ If the sound clicks or drops out, too much is on at once: switch a module off ([
 
 ## Status
 
-**Version 5.** What has and has not run on a unit:
+**Version 6.** What has and has not run on a unit:
 
-- Versions 2 and 3 ran on one unit, the author's: the page, its clicks and turns and the kept settings worked. Version 2 was too heavy with all four modules on; version 3 is lighter and switches softly, and came out louder than it went in.
-- Version 4 holds its level ([below](#never-louder-than-it-went-in)). It ran on that unit too, for a quarter of an hour on a synth sound: it played, and the base did not switch it off. With several modules on it took more time than it declares ([Cost](#cost)).
-- Version 5 is version 4 with the names of the modules and effects as the plug-in shows them. The sound code is the same.
-- **Version 5 builds and passes its tests on a computer and has not run on a unit yet.**
+- Versions 2 to 5 ran on one unit, the author's: the page, its clicks and turns and the kept settings worked. With three or four modules on they took more processor time than the pack declares: version 5 took 127,000 cycles a block on average in one setting.
+- Version 4 holds its level ([below](#never-louder-than-it-went-in)); version 5 shows the names of the modules and effects as the plug-in has them.
+- Version 6 does the same work in about a third less time ([Cost](#cost)). Its sound code ran on that unit in a measuring pack: every effect by itself and three chains, more than a thousand blocks each. An earlier build of version 6 played there as the effect, and took 99,000 cycles in the setting that took 127,000 before.
+- **The build in this repository has not been played as the effect on a unit yet.**
 
 ## How it differs from the plug-in
 
-- **Space follows the tempo.** The amount picks one of six divisions of the beat (1/4, 1/3, 1/2, 3/4, 1, 1½), as the plug-in does with sync on. For `plate` it is the length of the reverb.
+- **Space follows the tempo**, as the unit has it: open-field tells an effect how long a beat is, not where it falls.
+- **The times of space are parts of the beat.** The amount picks one of six divisions of the beat (1/4, 1/3, 1/2, 3/4, 1, 1½), as the plug-in does with sync on. For `plate` it is the length of the reverb.
 - **No fifth slot, no looper, and no mix knob per module.** A module is in or out.
 - **Chance starts on a block boundary.** A dropout of `warble`, a stutter of `fault`, a burst of `static`, a throw of `scatter`: within 1.5 ms, not on the sample.
 - **`scatter` has six voices**, not twelve.
@@ -93,18 +94,33 @@ That was measured before the level was held (version 3), one module at a time. T
 
 ## Cost
 
-The base lets an effect declare at most 84,000 processor cycles a block of 64 frames, and switches it off at a place when it goes far over (the page then says `switched off`; pick the effect again to give it another go). Measured on a unit, with version 1, one module alone:
+The base lets an effect declare at most 84,000 processor cycles a block of 64 frames. It switches the effect off at a place when eight blocks in one second take more than twice what it declared (the page then says `switched off`; pick the effect again to give it another go).
 
-| Module | Cycles a block, on average |
-| --- | --- |
-| colour | about 24,000 |
-| motion | 40,000 to 53,000 (53,000 is probably `phaser`; `tremolo` is about 7,000) |
-| space | 24,000 to 31,000 for the echoes; 87,000 for `plate` |
-| wear | about 33,000 |
+What each effect takes, in thousands of cycles a block. Measured on a unit, with a measuring pack that runs every effect by itself on a made-up signal and times each block with the processor's cycle counter; the number is the least of 64 blocks. In real use, on a unit that is busy with more, count on some percent more.
 
-Which effect each number belongs to was not logged, so the assignments are inferred.
+| colour | | motion | | space | | wear | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `drive` | 14.1 | `double` | 12.5 | `bucket` | 16.7 | `filter` | 16.0 |
+| `glow` | 12.5 | `vibrato` | 18.0 | `tape` | 21.7 | `press` | 14.9 |
+| `fuzz` | 12.3 | `phaser` | 20.6 | `plate` | 30.7 | `warble` | 17.3 |
+| `sing` | 18.9 | `tremolo` | 2.1 | `scatter` | 10.0 | `fault` | 7.1 |
+| `bloom` | 6.5 | `shift` | 30.2 | `reverse` | 10.2 | `static` | 1.2 |
 
-With version 2 on a unit, one or two modules took 50,000 to 96,000 cycles and all four 120,000 to 148,000 on average, with single blocks up to 179,000. That is over what the pack declares, the sound clicked, and once the base switched the effect off. Version 3 does less work: the reverb of `plate` runs at half the sample rate, a module at full mix skips its mix, and `double` and `warble` read their lines the plain way. On a unit version 3 took 72,000 cycles on average in one setting (inside what it declares) and 98,000 to 103,000 with one module more, with single blocks up to 117,000; it was not switched off. Version 4 on a unit took 52,000 to 60,000 cycles on average in a light setting, 80,000 to 103,000 in a heavier one and 111,000 to 130,000 in the heaviest that was played, with single blocks up to 160,000; it was not switched off either. Which modules were on was not logged in any of these. So one or two modules stay inside what the pack declares, and three or four heavy effects at once go well over it: the sound may click or drop out, and the base may switch the effect off. If it does, switch a module off. The line to look for in the unit's log is `effect: 'kleur' this period:`.
+A module that is off costs nothing. The chain itself adds about 1.4 for each module that is on: 5.6 with all four.
+
+So add up what is on. `drive`, `phaser`, `tape` and `warble` together take 79,000 (measured as a chain: 79,300), inside what the pack declares. Of the 625 ways to have all four modules on, 570 stay inside it. Those that do not have `shift` or `plate` in them beside two or three other costly effects; the costliest of all, `sing`, `shift`, `plate` and `warble`, takes 102,000. Over what it declares, the sound may click or drop out on a busy unit. If it does, switch a module off or pick a lighter effect.
+
+**How version 6 got there.** The same four effects took 119,000 in version 5.
+
+- **The multiply.** Nearly everything here is a 32-bit number times a 16-bit factor. The compiler makes two 32-bit multiplies of that and passes the sum through its address registers; `src/vp.h` now writes it out for the Blackfin's own 16-bit multiplier. A check on the unit itself compared 20,000 products of the two forms: all the same. The PC test stops on any factor outside 16 bits, which the short form cannot take; that check found two.
+- **`plate`.** Its thirteen delay lines lie in one ring with one mask, and a block is done in two short passes (the tank, then the mix) where it was one long loop. Its output is the same, bit for bit.
+- **Reading a delay line** works out one place for the two or four frames it needs, where it worked out each. The same bits.
+- **tanh** reads a table that holds both signs, so no sign is taken off and put back.
+- **`shift`** works out its two windows at the ends of a block and draws them straight between, where it took two sines a frame.
+
+Beside version 5, the output of version 6 differs by one or a few steps of 16 bits (76 dB or more under full scale). `sing` is the exception: it feeds itself back, so a step grows into another course of the same howl (43 dB under).
+
+**In real use.** One setting of the author's took 127,000 cycles on average with version 5 and 99,000 with an earlier build of version 6. Which modules were on was not logged. The line to look for in the unit's log is `effect: 'kleur' this period:`.
 
 ## Never louder than it went in
 
@@ -137,7 +153,7 @@ python tests/clicks.py                   # a hunt for clicks at every switch
 python tests/levels.py                   # how loud every effect and the chain come out
 ```
 
-The test calls the same sources the way the base does, block by block. It checks every effect of every module (silence in gives silence out, a mix of 0 leaves the sound alone, a loud signal with the knobs in every corner wraps nothing), the chain with every setting moving, and the page: clicks and turns, settings kept, read back, and replaced when another sound is loaded. Nothing may write outside its working memory and no arithmetic may overflow. It needs clang++ (LLVM).
+The test calls the same sources the way the base does, block by block. It checks every effect of every module (silence in gives silence out, a loud signal with the knobs in every corner wraps nothing, no factor leaves the range the unit's multiply takes), the chain with every setting moving, and the page: clicks and turns, settings kept, read back, and replaced when another sound is loaded. Nothing may write outside its working memory and no arithmetic may overflow. It needs clang++ (LLVM).
 
 ## What is where
 

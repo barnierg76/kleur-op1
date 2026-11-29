@@ -21,7 +21,7 @@ def value(name, start):
 
 RECIPE = {
     "about": "Kleur for the OP-1 Field: BARNIR's plug-in Kleur as one effect in the unit's own lists of effects (open-field, levels 7, 8 and 10). Four modules in a row, each on or off: colour, motion, space, wear, five types each. The four knobs are the modules' amounts; a knob's click switches its module, shift and a click picks its type, shift and a turn sets its tone. It changes no place of the firmware and needs the base. build.py builds it.",
-    "name": "kleur", "version": 5, "interface": 1, "build": "barnir_kleur",
+    "name": "kleur", "version": 6, "interface": 1, "build": "barnir_kleur",
     "sources": ["barnir/kleur/kleur_chain.cpp", "barnir/kleur/kleur_colour.cpp", "barnir/kleur/kleur_motion.cpp",
                 "barnir/kleur/kleur_space.cpp", "barnir/kleur/kleur_wear.cpp", "barnir/kleur/kleur_page.cpp",
                 "barnir/kleur/kleur_card.s"],

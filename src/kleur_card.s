@@ -24,7 +24,7 @@ op1f_card_kleur_level:
 .global op1f_card_kleur
 .type op1f_card_kleur, STT_OBJECT
 op1f_card_kleur:
-    .long 0x44524143, 64, 10, 5
+    .long 0x44524143, 64, 10, 6
     .ascii "kleur"
     .fill 11, 1, 0
     .long kleur_frame

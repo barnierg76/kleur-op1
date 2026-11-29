@@ -230,7 +230,7 @@ extern "C" void kleur_space_process(const Op1fEffectBlock* now) {
     u32 fresh = vp_knobs(&s->k, now->values, now->fresh, TYPES);
     if (fresh) begin(s);
     u32 frames = now->frames > (u32)VP_FRAMES ? (u32)VP_FRAMES : now->frames;
-    s32 a = vp_q15(s->k.a), b = vp_q15(s->k.b), mix = vp_q15(s->k.mix);
+    s32 a = vp_q15(s->k.a), b = vp_q15(s->k.b), mix = 32767;
     switch (s->k.type) {
         case BUCKET: bucket(s, now, frames, a, b, fresh, mix); break;
         case TAPE:   tape(s, now, frames, a, b, fresh, mix); break;

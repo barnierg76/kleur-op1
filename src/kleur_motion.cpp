@@ -137,24 +137,50 @@ static void tremolo(Motion* s, int* left, int* right, u32 frames, s32 a, s32 b, 
     }
 }
 
+// A tap's window: half a sine over the window's length, Q15.
+static inline s32 window(u32 phase) { return vp_min(vp_sin(phase << 7) >> 12, 32767); }
+
 // Toonhoogte: een octaaf omhoog of omlaag in negen stappen, glijdend, met twee kruisende taps over een venster.
 static void shift(Motion* s, int* left, int* right, u32 frames, s32 a, s32 b, s32 mix) {
     s32 target = BE_SHIFT_STEP[vp_clamp((a * 9) >> 15, 0, 8)];
     s->shift_step += vp_clamp(target - s->shift_step, -99, 99);         // 0.06 s voor een hele verhouding
     u32 phase = s->shift_phase;
-    const u32 wrap = (1u << WINDOW_BITS) - 1u;
+    const u32 wrap = (1u << WINDOW_BITS) - 1u, half = 1u << (WINDOW_BITS - 1);
+    // Each tap's window is half a sine over its way through the line, and the sine costs more than everything else
+    // in the frame. Over one block a window moves by a sixty-fourth of its length at most, so it is worked out at the
+    // block's first and last frame and drawn straight between them. Only in a block where a tap jumps back to the
+    // start (its window is 0 there) is it worked out frame by frame: one block in a hundred or so.
+    u32 first = (phase + (u32)s->shift_step) & wrap, last = (phase + frames * (u32)s->shift_step) & wrap;
+    u32 first2 = (first + half) & wrap, last2 = (last + half) & wrap;
+    u32 smooth = frames == (u32)VP_FRAMES && (s->shift_step >= 0 ? last >= first && last2 >= first2 : last <= first && last2 <= first2);
+    s32 from1 = window(first), from2 = window(first2);
+    s32 step1 = (window(last) - from1) >> 6, step2 = (window(last2) - from2) >> 6;
+    from1 -= step1;                                                     // the loop steps before it reads: the first frame has its own window
+    from2 -= step2;
     for (int c = 0; c < 2; ++c) {
         int* side = c ? right : left;
         s32* buf = line_of(s, c);
         VpLine line = s->line[c];
         phase = s->shift_phase;
-        for (u32 i = 0; i < frames; ++i) {
+        if (smooth) {                                                   // the windows drawn straight through the block
+            s32 w1 = from1, w2 = from2;
+            for (u32 i = 0; i < frames; ++i) {
+                s32 x = vp_in(side[i]);
+                vp_line_write(buf, MASK, &line, x);
+                phase = (phase + (u32)s->shift_step) & wrap;
+                w1 += step1;
+                w2 += step2;
+                s32 one = vp_mq15(vp_line_read_h(buf, MASK, &line, phase), w1);
+                s32 two = vp_mq15(vp_line_read_h(buf, MASK, &line, (phase + half) & wrap), w2);
+                side[i] = vp_mixed(x, x + vp_mq15(one + two - x, b), mix);
+            }
+        } else for (u32 i = 0; i < frames; ++i) {                       // a tap jumps in this block: its window frame by frame
             s32 x = vp_in(side[i]);
             vp_line_write(buf, MASK, &line, x);
             phase = (phase + (u32)s->shift_step) & wrap;
-            u32 other = (phase + (1u << (WINDOW_BITS - 1))) & wrap;
-            s32 one = vp_mq15(vp_line_read_h(buf, MASK, &line, phase), vp_min(vp_sin(phase << 7) >> 12, 32767));
-            s32 two = vp_mq15(vp_line_read_h(buf, MASK, &line, other), vp_min(vp_sin(other << 7) >> 12, 32767));
+            u32 other = (phase + half) & wrap;
+            s32 one = vp_mq15(vp_line_read_h(buf, MASK, &line, phase), window(phase));
+            s32 two = vp_mq15(vp_line_read_h(buf, MASK, &line, other), window(other));
             side[i] = vp_mixed(x, x + vp_mq15(one + two - x, b), mix);
         }
         vp_line_done(&line, frames, LINE);
@@ -170,7 +196,7 @@ extern "C" void kleur_motion_process(const Op1fEffectBlock* now) {
     u32 fresh = vp_knobs(&s->k, now->values, now->fresh, TYPES);
     if (fresh) begin(s);
     u32 frames = now->frames > (u32)VP_FRAMES ? (u32)VP_FRAMES : now->frames;
-    s32 a = vp_q15(s->k.a), b = vp_q15(s->k.b), mix = vp_q15(s->k.mix);
+    s32 a = vp_q15(s->k.a), b = vp_q15(s->k.b), mix = 32767;
     switch (s->k.type) {
         case DOUBLE: doubling(s, now->left, now->right, frames, a, b, fresh, mix); break;
         case VIBRATO: vibrato(s, now->left, now->right, frames, a, b, fresh, mix); break;
