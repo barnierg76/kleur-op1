@@ -118,7 +118,7 @@ So add up what is on. `drive`, `phaser`, `tape` and `warble` together take 79,00
 - **tanh** reads a table that holds both signs, so no sign is taken off and put back.
 - **`shift`** works out its two windows at the ends of a block and draws them straight between, where it took two sines a frame.
 
-Beside version 5, the output of version 6 differs by one or a few steps of 16 bits (76 dB or more under full scale). `sing` is the exception: it feeds itself back, so a step grows into another course of the same howl (43 dB under).
+Beside version 5, the output of version 6 differs by one or a few steps of 16 bits (76 dB or more under full scale). `sing` is the exception: it feeds itself back, so a step grows into another course of the same singing note (43 dB under).
 
 **In real use.** One setting of the author's took 127,000 cycles on average with version 5 and 99,000 with an earlier build of version 6. Which modules were on was not logged. The line to look for in the unit's log is `effect: 'kleur' this period:`.
 
